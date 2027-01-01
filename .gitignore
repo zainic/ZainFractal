@@ -1,0 +1,33 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs and caches
+*.log
+.cache/
+.tmp/
+temp/
+*.tmp
+
+# Build output
+dist/
+build/
+
+# Python cache
+__pycache__/
+*.pyc
