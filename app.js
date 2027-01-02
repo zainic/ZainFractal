@@ -55,8 +55,9 @@ function schedule(delay=85){
 }
 function render(){
  for(const w of workers)w.terminate();workers=[];const id=++renderId,rect=stage.getBoundingClientRect(),ratio=rect.height/Math.max(1,rect.width);
- const count=Math.min(8,Math.max(2,(navigator.hardwareConcurrency||4)-1));
- const finalW=Math.max(160,Math.min(precise()?850:1440,Math.round(rect.width*Math.min(devicePixelRatio||1,1.5)),Math.floor(Math.sqrt((precise()?550000:1450000)/Math.max(ratio,.1)))));
+ const mobileRender=matchMedia("(pointer: coarse)").matches;
+ const count=Math.min(mobileRender?4:8,Math.max(2,(navigator.hardwareConcurrency||4)-1));
+ const finalW=Math.max(160,Math.min(precise()?850:1440,Math.round(rect.width*Math.min(devicePixelRatio||1,mobileRender?1.2:1.5)),Math.floor(Math.sqrt((precise()?550000:1450000)/Math.max(ratio,.1)))));
  const previewW=Math.min(finalW,Math.max(120,Math.min(precise()?250:420,Math.round(rect.width*.5))));
  const params={id,max:state.max,palette:state.palette,julia:state.julia,precise:precise(),cx:state.cx.toString(),cy:state.cy.toString(),span:span().toString(),jr:state.jr.toString(),ji:state.ji.toString()};
  const currentView={cx:state.cx,cy:state.cy,span:span(),julia:state.julia,palette:state.palette};
@@ -127,7 +128,8 @@ $('iterations').oninput=e=>{state.max=+e.target.value;schedule(130)};
 $('palette').onchange=e=>{state.palette=e.target.value;schedule(0)};
 $('precision').onchange=e=>{state.limit=+e.target.value;if(state.exp>state.limit)zoomAt(state.limit);else updateUI()};
 $('grid').onclick=()=>{const active=$('grid').getAttribute('aria-pressed')==='true';$('grid').setAttribute('aria-pressed',String(!active));$('axes').classList.toggle('hidden',active)};
-$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await stage.requestFullscreen()}catch(e){status('Fullscreen unavailable',0)}};
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(stage.classList.contains('immersive'))stage.classList.remove('immersive');else if(stage.requestFullscreen)await stage.requestFullscreen();else stage.classList.add('immersive')}catch(e){stage.classList.toggle('immersive')}};
+$('exitImmersive').onclick=()=>stage.classList.remove('immersive');
 $('help').onclick=()=>$('helpDialog').showModal();$('doneHelp').onclick=$('closeHelp').onclick=()=>$('helpDialog').close();
 $('export').onclick=()=>{canvas.toBlob(blob=>{if(!blob)return;let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(state.julia?'julia':'mandelbrot')+'-zoom-'+state.exp.toFixed(2)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'image/png')};
 canvas.addEventListener('wheel',e=>{e.preventDefault();const {x,y}=coords(e.clientX,e.clientY);const amount=e.deltaMode===1?e.deltaY*16:e.deltaY;zoomAt(state.exp-clamp(amount,-200,200)*.0018,x,y)},{passive:false});
